@@ -190,7 +190,8 @@ std::string addInfo(std::string &letters, const std::vector<Point> &row, const b
     for (int i = 0; i < row.size(); ++i) {
         const Point &p = row[i];
         if (p.visible || (p.value == - 1 && gameOver)) {
-            letters[i * 4 + 4] = '0' + p.value;
+            const char symbol = p.value == -1 ? '*' : '0' + p.value;
+            letters[i * 4 + 4] = symbol;
         }
     }
 
