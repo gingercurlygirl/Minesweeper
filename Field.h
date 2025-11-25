@@ -26,12 +26,16 @@ class Field {
 
     std::vector<std::vector<Point> > m_field;
 
+    void showPartOfField(int x, int y);
+
 public:
     Field(int width, int height, int bombs, bool debug = false);
 
     void readFromFile();
 
     void saveToFile();
+
+    bool clickOn(int x, char y_char);
 
     friend std::ostream &operator<<(std::ostream &os, const Field &field);
 };

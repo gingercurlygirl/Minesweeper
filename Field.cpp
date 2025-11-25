@@ -4,18 +4,21 @@
 
 #include "Field.h"
 
+#include <iostream>
 #include <sstream>
 #include <random>
+#include <set>
 
-Field::Field(const int width, const int height, const int bombs, const bool debug) : m_width(width), m_height(height), m_debug(debug) {
+Field::Field(const int width, const int height, const int bombs, const bool debug) : m_width(width), m_height(height),
+    m_debug(debug) {
     // Create field filled with zeros
     for (int i = 0; i < m_height; i++) {
         m_field.emplace_back(std::vector<Point>(m_width));
     }
 
     if (m_debug) {
-        for (auto& r : m_field) {
-            for (auto& p : r) p.visible = true;
+        for (auto &r: m_field) {
+            for (auto &p: r) p.visible = true;
         }
     }
 
@@ -105,9 +108,92 @@ void Field::readFromFile() {
 void Field::saveToFile() {
 }
 
+bool Field::clickOn(const int x, const char y_char) {
+    const int y = static_cast<int>(y_char) - 97;
+    if (y < 0 || y >= m_height) { return false; }
+    if (x < 0 || x >= m_width) { return false; }
+
+    Point &p = m_field[y][x];
+    if (p.value == -1) {  // bomb!
+        p.visible = true;
+        std::cout << "Game Over!" << std::endl;
+        return true;
+
+    }
+
+    showPartOfField(x, y);
+
+    return false;
+}
+
+std::set<std::tuple<int, int> > getSurroundingPoints(const int x, const int y, const int width, const int height) {
+    std::set<std::tuple<int, int> > coordinates;
+
+
+    const int dx_right = x == width - 1 ? 0 : 1;
+    const int dx_left = x == 0 ? 0 : -1;
+    const int dy_up = y == 0 ? 0 : -1;
+    const int dy_down = y == height - 1 ? 0 : 1;
+
+    // clang-format off
+    const std::tuple<int, int> upperLeft  {x+dx_left,  y+dy_up};
+    const std::tuple<int, int> upperMiddle{x,          y+dy_up};
+    const std::tuple<int, int> upperRight {x+dx_right, y+dy_up};
+
+    const std::tuple<int, int> lowerLeft  {x+dx_left,  y+dy_down};
+    const std::tuple<int, int> lowerMiddle{x,          y+dy_down};
+    const std::tuple<int, int> lowerRight {x+dx_right, y+dy_down};
+
+    const std::tuple<int, int> left{x+dx_left, y};
+    const std::tuple<int, int> right{x+dx_right, y};
+
+    // clang-format on
+    coordinates.insert(upperLeft);
+    coordinates.insert(upperMiddle);
+    coordinates.insert(upperRight);
+    coordinates.insert(lowerLeft);
+    coordinates.insert(lowerMiddle);
+    coordinates.insert(lowerRight);
+    coordinates.insert(left);
+    coordinates.insert(right);
+    return coordinates;
+}
+
+void Field::showPartOfField(const int x, const int y) {
+    // must not be bomb!
+
+    // find border values of at least 1 and set them to visible
+    std::set<std::tuple<int, int> > visitedSurroundingPoints;
+    std::queue<std::tuple<int, int> > queue;
+    queue.push(std::tuple<int, int>(x, y));
+
+    while (!queue.empty()) {
+        std::tuple<int, int> point = queue.front();
+        queue.pop();
+
+        if (visitedSurroundingPoints.contains(point)) {
+            continue;
+        }
+        visitedSurroundingPoints.insert(point);
+
+        const int point_x = std::get<0>(point);
+        const int point_y = std::get<1>(point);
+        if (m_field[point_y][point_x].value >= 1) {
+            m_field[point_y][point_x].visible = true;
+        } else if (m_field[point_y][point_x].value == 0) {
+            m_field[point_y][point_x].visible = true;
+            std::set<std::tuple<int, int> > point_surroundingPoints = getSurroundingPoints(point_x, point_y, m_width, m_height);
+            for (auto &candidatePoint: point_surroundingPoints) {
+                if (visitedSurroundingPoints.contains(candidatePoint)) continue;
+                queue.emplace(candidatePoint);
+            }
+        }
+    }
+}
+
 std::string addInfo(std::string &letters, const std::vector<Point> &row) {
     for (int i = 0; i < row.size(); ++i) {
-        const Point& p = row[i];
+        const Point &p = row[i];
         if (p.visible) {
             letters[i * 4 + 4] = '0' + p.value;
         }
@@ -134,7 +220,6 @@ std::ostream &operator<<(std::ostream &os, const Field &field) {
     for (int i = 0; i < field.m_width; i++) {
         letter << "   |";
     }
-    std::string letterString = letter.str();
 
     // between letters
     std::stringstream betweenLettersBorder;
@@ -160,6 +245,7 @@ std::ostream &operator<<(std::ostream &os, const Field &field) {
     // letters from a to *-1
     for (int i = 0; i < field.m_height - 1; i++) {
         const std::vector<Point> &row = field.m_field[i];
+        std::string letterString = letter.str();
         letterString[0] = static_cast<char>(97 + i);
         os << addInfo(letterString, row);
         os << '\n';
@@ -167,6 +253,7 @@ std::ostream &operator<<(std::ostream &os, const Field &field) {
         os << '\n';
     }
     // letter *
+    std::string letterString = letter.str();
     letterString[0] = static_cast<char>(97 + field.m_height - 1);
     os << addInfo(letterString, field.m_field.back());
 

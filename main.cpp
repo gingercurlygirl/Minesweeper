@@ -4,7 +4,9 @@
 
 int main() {
 
-    const Field field(8, 8, 8, true);
+    Field field(8, 8, 8, false);
+
+    field.clickOn(0, 'a');
 
 
     std::cout << field;
