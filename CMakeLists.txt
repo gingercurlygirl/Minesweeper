@@ -3,7 +3,9 @@ project(Minesweeper)
 
 set(CMAKE_CXX_STANDARD 20)
 
-add_executable(Minesweeper)
+add_executable(Minesweeper
+        Game.cpp
+        Game.h)
 
 target_sources(Minesweeper
         PRIVATE

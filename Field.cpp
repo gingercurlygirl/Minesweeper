@@ -108,17 +108,12 @@ void Field::readFromFile() {
 void Field::saveToFile() {
 }
 
-bool Field::clickOn(const int x, const char y_char) {
-    const int y = static_cast<int>(y_char) - 97;
-    if (y < 0 || y >= m_height) { return false; }
-    if (x < 0 || x >= m_width) { return false; }
-
+bool Field::clickOn(const int x, const int y) {
     Point &p = m_field[y][x];
     if (p.value == -1) {  // bomb!
         p.visible = true;
-        std::cout << "Game Over!" << std::endl;
+        m_gameOver = true;
         return true;
-
     }
 
     showPartOfField(x, y);
@@ -191,10 +186,10 @@ void Field::showPartOfField(const int x, const int y) {
     }
 }
 
-std::string addInfo(std::string &letters, const std::vector<Point> &row) {
+std::string addInfo(std::string &letters, const std::vector<Point> &row, const bool gameOver) {
     for (int i = 0; i < row.size(); ++i) {
         const Point &p = row[i];
-        if (p.visible) {
+        if (p.visible || (p.value == - 1 && gameOver)) {
             letters[i * 4 + 4] = '0' + p.value;
         }
     }
@@ -247,7 +242,7 @@ std::ostream &operator<<(std::ostream &os, const Field &field) {
         const std::vector<Point> &row = field.m_field[i];
         std::string letterString = letter.str();
         letterString[0] = static_cast<char>(97 + i);
-        os << addInfo(letterString, row);
+        os << addInfo(letterString, row, field.m_gameOver);
         os << '\n';
         os << betweenLettersString;
         os << '\n';
@@ -255,7 +250,7 @@ std::ostream &operator<<(std::ostream &os, const Field &field) {
     // letter *
     std::string letterString = letter.str();
     letterString[0] = static_cast<char>(97 + field.m_height - 1);
-    os << addInfo(letterString, field.m_field.back());
+    os << addInfo(letterString, field.m_field.back(), field.m_gameOver);
 
     // bottom border
     os << '\n';

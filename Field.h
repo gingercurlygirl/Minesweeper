@@ -20,6 +20,7 @@ struct Point {
 
 class Field {
     bool m_debug = false;
+    bool m_gameOver = false;
 
     int m_width = 0;
     int m_height = 0;
@@ -35,7 +36,7 @@ public:
 
     void saveToFile();
 
-    bool clickOn(int x, char y_char);
+    bool clickOn(int x, int y);
 
     friend std::ostream &operator<<(std::ostream &os, const Field &field);
 };
