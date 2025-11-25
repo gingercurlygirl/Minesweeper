@@ -4,7 +4,7 @@
 
 int main() {
 
-    const Field field(8, 8, 12);
+    const Field field(8, 8, 8, true);
 
 
     std::cout << field;

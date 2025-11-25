@@ -8,23 +8,34 @@
 
 #include <ostream>
 
+struct Point {
+    int value{0}; // -1 is bomb
+    bool visible{false};
+
+    Point() = default;
+    explicit Point(const int value) {
+        this->value = value;
+    }
+};
+
 class Field {
-    bool debug = true;
+    bool m_debug = false;
 
     int m_width = 0;
     int m_height = 0;
 
-    std::vector<std::vector<int>> m_field;
+    std::vector<std::vector<Point> > m_field;
+
 public:
-    Field(int width, int height, int bombs);
+    Field(int width, int height, int bombs, bool debug = false);
 
     void readFromFile();
 
     void saveToFile();
 
-    friend std::ostream& operator<<(std::ostream& os, const Field& field);
+    friend std::ostream &operator<<(std::ostream &os, const Field &field);
 };
 
-std::ostream& operator<<(std::ostream& os, const Field& field);
+std::ostream &operator<<(std::ostream &os, const Field &field);
 
 #endif //MINESWEEPER_FIELD_H

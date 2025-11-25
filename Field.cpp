@@ -4,14 +4,19 @@
 
 #include "Field.h"
 
-#include <iostream>
 #include <sstream>
 #include <random>
 
-Field::Field(const int width, const int height, const int bombs) : m_width(width), m_height(height) {
+Field::Field(const int width, const int height, const int bombs, const bool debug) : m_width(width), m_height(height), m_debug(debug) {
     // Create field filled with zeros
     for (int i = 0; i < m_height; i++) {
-        m_field.emplace_back(std::vector<int>(m_width));
+        m_field.emplace_back(std::vector<Point>(m_width));
+    }
+
+    if (m_debug) {
+        for (auto& r : m_field) {
+            for (auto& p : r) p.visible = true;
+        }
     }
 
     // Add bombs
@@ -30,8 +35,8 @@ Field::Field(const int width, const int height, const int bombs) : m_width(width
         const int randomWidth = randomWidthDist(e1);
         const int randomHeight = randomHeightDist(e2);
 
-        if (m_field[randomHeight][randomWidth] != -1) {
-            m_field[randomHeight][randomWidth] = -1;
+        if (m_field[randomHeight][randomWidth].value != -1) {
+            m_field[randomHeight][randomWidth].value = -1;
             ++current_bombs;
         }
     }
@@ -41,53 +46,53 @@ Field::Field(const int width, const int height, const int bombs) : m_width(width
     auto fieldOnlyBombs = m_field;
     for (auto &row: fieldOnlyBombs) {
         for (auto &number: row) {
-            if (number == -1) {
-                number = 1;
+            if (number.value == -1) {
+                number.value = 1;
             } else {
-                number = 0;
+                number.value = 0;
             }
         }
     }
 
     // clang-format off
-    m_field[0][0] = m_field[0][0] == -1 ? -1 : fieldOnlyBombs[0][1] + fieldOnlyBombs[1][0] + fieldOnlyBombs[1][1]; // top-left
-    m_field[0][m_width - 1] = m_field[0][m_width - 1] == -1 ? -1 : fieldOnlyBombs[0][m_width - 2] + fieldOnlyBombs[1][m_width - 1] + fieldOnlyBombs[1][m_width - 2]; // top-right
-    m_field[m_height - 1][0] = m_field[m_height - 1][0] == -1 ? -1 : fieldOnlyBombs[m_height - 2][0] + fieldOnlyBombs[m_height - 1][1] + fieldOnlyBombs[m_height - 2][1]; // bottom-left
-    m_field[m_height - 1][m_width - 1] = m_field[m_height - 1][m_width - 1] == -1 ? -1 : fieldOnlyBombs[m_height - 1][m_width - 2] + fieldOnlyBombs[m_height - 2][m_width - 1] + fieldOnlyBombs[m_height - 2][m_width - 2]; // bottom-right
+    m_field[0][0].value = m_field[0][0].value == -1 ? -1 : fieldOnlyBombs[0][1].value + fieldOnlyBombs[1][0].value + fieldOnlyBombs[1][1].value; // top-left
+    m_field[0][m_width - 1].value = m_field[0][m_width - 1].value == -1 ? -1 : fieldOnlyBombs[0][m_width - 2].value + fieldOnlyBombs[1][m_width - 1].value + fieldOnlyBombs[1][m_width - 2].value; // top-right
+    m_field[m_height - 1][0].value = m_field[m_height - 1][0].value == -1 ? -1 : fieldOnlyBombs[m_height - 2][0].value + fieldOnlyBombs[m_height - 1][1].value + fieldOnlyBombs[m_height - 2][1].value; // bottom-left
+    m_field[m_height - 1][m_width - 1].value = m_field[m_height - 1][m_width - 1].value == -1 ? -1 : fieldOnlyBombs[m_height - 1][m_width - 2].value + fieldOnlyBombs[m_height - 2][m_width - 1].value + fieldOnlyBombs[m_height - 2][m_width - 2].value; // bottom-right
 
 
     // top-middle-row
     for (int i = 1; i < m_width - 1; i++) {
-        if (m_field[0][i] == -1) continue;
-        m_field[0][i] = fieldOnlyBombs[0][i-1] + fieldOnlyBombs[0][i+1] + fieldOnlyBombs[1][i-1] + fieldOnlyBombs[1][i] + fieldOnlyBombs[1][i+1];
+        if (m_field[0][i].value == -1) continue;
+        m_field[0][i].value = fieldOnlyBombs[0][i-1].value + fieldOnlyBombs[0][i+1].value + fieldOnlyBombs[1][i-1].value + fieldOnlyBombs[1][i].value + fieldOnlyBombs[1][i+1].value;
     }
 
     // bottom-middle-row
     for (int i = 1; i < m_width - 1; i++) {
-        if (m_field[m_height-1][i] == -1) continue;
-        m_field[m_height-1][i] = fieldOnlyBombs[m_height-1][i-1] + fieldOnlyBombs[m_height-1][i+1] + fieldOnlyBombs[m_height-2][i-1] + fieldOnlyBombs[m_height-2][i] + fieldOnlyBombs[m_height-2][i+1];
+        if (m_field[m_height-1][i].value == -1) continue;
+        m_field[m_height-1][i].value = fieldOnlyBombs[m_height-1][i-1].value + fieldOnlyBombs[m_height-1][i+1].value + fieldOnlyBombs[m_height-2][i-1].value + fieldOnlyBombs[m_height-2][i].value + fieldOnlyBombs[m_height-2][i+1].value;
     }
 
     // left-middle-column
     for (int i = 1; i < m_height - 1; i++) {
-        if (m_field[i][0] == - 1) continue;
-        m_field[i][0] = fieldOnlyBombs[i-1][0] + fieldOnlyBombs[i+1][0] + fieldOnlyBombs[i-1][1] + fieldOnlyBombs[i][1] + fieldOnlyBombs[i+1][1];
+        if (m_field[i][0].value == - 1) continue;
+        m_field[i][0].value = fieldOnlyBombs[i-1][0].value + fieldOnlyBombs[i+1][0].value + fieldOnlyBombs[i-1][1].value + fieldOnlyBombs[i][1].value + fieldOnlyBombs[i+1][1].value;
     }
 
     // right-middle-column
     for (int i = 1; i < m_height - 1; i++) {
-        if (m_field[i][m_width-1] == - 1) continue;
-        m_field[i][m_width-1] = fieldOnlyBombs[i-1][m_width-1] + fieldOnlyBombs[i+1][m_width-1] + fieldOnlyBombs[i-1][m_width-2] + fieldOnlyBombs[i][m_width-2] + fieldOnlyBombs[i+1][m_width-2];
+        if (m_field[i][m_width-1].value == - 1) continue;
+        m_field[i][m_width-1].value = fieldOnlyBombs[i-1][m_width-1].value + fieldOnlyBombs[i+1][m_width-1].value + fieldOnlyBombs[i-1][m_width-2].value + fieldOnlyBombs[i][m_width-2].value + fieldOnlyBombs[i+1][m_width-2].value;
     }
 
     // middle
     for (int j = 1; j < m_height - 1; j++) {
         for (int i = 1; i < m_width - 1; i++) {
-            if (m_field[j][i] == -1) continue;
-            m_field[j][i] =
-                fieldOnlyBombs[j-1][i-1] + fieldOnlyBombs[j-1][i] + fieldOnlyBombs[j-1][i+1] +
-                fieldOnlyBombs[j+1][i-1] + fieldOnlyBombs[j+1][i] + fieldOnlyBombs[j+1][i+1] +
-                fieldOnlyBombs[j][i-1] + fieldOnlyBombs[j][i+1];
+            if (m_field[j][i].value == -1) continue;
+            m_field[j][i].value =
+                fieldOnlyBombs[j-1][i-1].value + fieldOnlyBombs[j-1][i].value + fieldOnlyBombs[j-1][i+1].value +
+                fieldOnlyBombs[j+1][i-1].value + fieldOnlyBombs[j+1][i].value + fieldOnlyBombs[j+1][i+1].value +
+                fieldOnlyBombs[j][i-1].value + fieldOnlyBombs[j][i+1].value;
         }
     }
     // clang-format on
@@ -100,9 +105,12 @@ void Field::readFromFile() {
 void Field::saveToFile() {
 }
 
-std::string addInfo(std::string &letters, const std::vector<int> &row) {
+std::string addInfo(std::string &letters, const std::vector<Point> &row) {
     for (int i = 0; i < row.size(); ++i) {
-        letters[i * 4 + 4] = '0' + row[i];
+        const Point& p = row[i];
+        if (p.visible) {
+            letters[i * 4 + 4] = '0' + p.value;
+        }
     }
 
     return letters;
@@ -151,7 +159,7 @@ std::ostream &operator<<(std::ostream &os, const Field &field) {
 
     // letters from a to *-1
     for (int i = 0; i < field.m_height - 1; i++) {
-        const std::vector<int> &row = field.m_field[i];
+        const std::vector<Point> &row = field.m_field[i];
         letterString[0] = static_cast<char>(97 + i);
         os << addInfo(letterString, row);
         os << '\n';
