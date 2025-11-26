@@ -126,9 +126,9 @@ Field::Field(const int width, const int height, const int bombs, const bool debu
 }
 
 
-Field Field::readFromFile(std::filesystem::path filePath) {
+std::unique_ptr<Field> Field::readFromFile(std::filesystem::path filePath) {
     std::ifstream a(filePath, std::ios::in);
-    if (!a.is_open()) { return Field::create(Difficulty::EASY); }
+    if (!a.is_open()) { return nullptr; }
 
     std::string line;
     int height = 0;
@@ -155,9 +155,8 @@ Field Field::readFromFile(std::filesystem::path filePath) {
         points.push_back(rowPoints);
     }
 
-    Field field(points);
-
-    return field;
+    a.close();
+    return std::make_unique<Field>(points);
 }
 
 void Field::saveToFile(std::filesystem::path filePath) {
@@ -171,6 +170,7 @@ void Field::saveToFile(std::filesystem::path filePath) {
         }
         a << '\n';
     }
+    a.close();
 }
 
 int Field::getWidth() const {

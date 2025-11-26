@@ -36,11 +36,12 @@ class Field {
 
     void showPartOfField(int x, int y);
 
-    explicit Field(const std::vector<std::vector<Point>>& field);
+
     Field(int width, int height, int bombs, bool debug = false);
 public:
+    explicit Field(const std::vector<std::vector<Point>>& field);
     static Field create(Difficulty difficulty);
-    static Field readFromFile(std::filesystem::path filePath);
+    static std::unique_ptr<Field> readFromFile(std::filesystem::path filePath);
 
     int getWidth() const;
     int getHeight() const;

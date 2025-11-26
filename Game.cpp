@@ -15,13 +15,20 @@ bool stringContainsOnlyDigits(const std::string &str) {
     return true;
 }
 
-std::tuple<int, int> askForCoordinates(const int height, const int width) {
-    int x, y;
+bool handleInput(int& x, int& y, int height, int width) {
+
+    height = 15;
+    y = 15;
+
+
+
+
     while (true) {
-        std::cout << "Enter coordinates (x y): ";
+        std::cout << "Enter coordinates (x y) or 's' to save and quit: ";
         std::string input;
         std::vector<std::string> inputs;
         while (std::cin >> input) {
+            if (input == "s") return true;
             inputs.push_back(input);
             if (inputs.size() == 2) break;
         }
@@ -57,7 +64,7 @@ std::tuple<int, int> askForCoordinates(const int height, const int width) {
         break;
     }
 
-    return std::tuple<int, int>{x, y};
+    return false;
 }
 
 enum class MenuOption { NEW_GAME, LOAD_GAME, EXIT };
@@ -122,7 +129,12 @@ void Game::run() {
             break;
         }
         case MenuOption::LOAD_GAME: {
-            field = std::make_unique<Field>(Field::readFromFile("/tmp/level.txt"));
+            field = Field::readFromFile("level.txt");
+            if (field == nullptr) {
+                std::cout << "Could not read save file! Starting New Game.\n";
+                const Difficulty difficulty = askForDifficulty();
+                field = std::make_unique<Field>(Field::create(difficulty));
+            }
             break;
         }
         case MenuOption::EXIT: {
@@ -130,37 +142,37 @@ void Game::run() {
         }
     }
 
-    std::cout << *field << std::endl;
+
     while (m_running) {
-        // Game logic
-        std::tuple<int, int> coordinates = askForCoordinates(field->getHeight(), field->getWidth());
-        const int x = std::get<0>(coordinates);
-        const int y = std::get<1>(coordinates);
-
-        field->clickOn(x, y);
-
         switch (field->gameStatus()) {
             case GameStatus::GAME_WON: {
+                std::cout << *field << std::endl;
                 std::cout << "Game won!\n";
                 m_running = false;
                 break;
             }
             case GameStatus::GAME_OVER: {
+                std::cout << *field << std::endl;
                 std::cout << "Game over!\n";
                 m_running = false;
                 break;
             }
             case GameStatus::GAME_RUNNING: {
-                std::cout << "Write 'save' to save and quit the game: \n";
-                std::string input;
-                std::cin >> input;
-                if (input == "save") {
-                    field->saveToFile("/tmp/level.txt");
+                std::cout << *field << std::endl;
+                int x = 0;
+                int y = 0;
+                const bool saveTheGame = handleInput(x, y, field->getHeight(), field->getWidth());
+
+                if (saveTheGame) {
+                    field->saveToFile("level.txt");
                     m_running = false;
+                } else {
+                    field->clickOn(x, y);
                 }
+
+
+                break;
             }
         }
-        // Show field
-        std::cout << *field << std::endl;
     }
 }
