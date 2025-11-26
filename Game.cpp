@@ -111,24 +111,35 @@ Difficulty askForDifficulty() {
 }
 
 void Game::run() {
+    std::unique_ptr<Field> field;
+
     // Menu
-    // MenuOption menuOption = menu();
+    MenuOption menuOption = menu();
+    switch (menuOption) {
+        case MenuOption::NEW_GAME: {
+            const Difficulty difficulty = askForDifficulty();
+            field = std::make_unique<Field>(Field::create(difficulty));
+            break;
+        }
+        case MenuOption::LOAD_GAME: {
+            field = std::make_unique<Field>(Field::readFromFile("/tmp/level.txt"));
+            break;
+        }
+        case MenuOption::EXIT: {
+            return;
+        }
+    }
 
-    //const Difficulty difficulty = askForDifficulty();
-    //Field field = Field::create(difficulty);
-
-    Field field = Field::readFromFile("/tmp/level.txt");
-
-    std::cout << field << std::endl;
+    std::cout << *field << std::endl;
     while (m_running) {
         // Game logic
-        std::tuple<int, int> coordinates = askForCoordinates(field.getHeight(), field.getWidth());
+        std::tuple<int, int> coordinates = askForCoordinates(field->getHeight(), field->getWidth());
         const int x = std::get<0>(coordinates);
         const int y = std::get<1>(coordinates);
 
-        field.clickOn(x, y);
+        field->clickOn(x, y);
 
-        switch (field.gameStatus()) {
+        switch (field->gameStatus()) {
             case GameStatus::GAME_WON: {
                 std::cout << "Game won!\n";
                 m_running = false;
@@ -140,9 +151,16 @@ void Game::run() {
                 break;
             }
             case GameStatus::GAME_RUNNING: {
+                std::cout << "Write 'save' to save and quit the game: \n";
+                std::string input;
+                std::cin >> input;
+                if (input == "save") {
+                    field->saveToFile("/tmp/level.txt");
+                    m_running = false;
+                }
             }
         }
         // Show field
-        std::cout << field << std::endl;
+        std::cout << *field << std::endl;
     }
 }

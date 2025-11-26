@@ -36,7 +36,7 @@ class Field {
 
     void showPartOfField(int x, int y);
 
-    Field(const std::vector<std::vector<Point>>& field);
+    explicit Field(const std::vector<std::vector<Point>>& field);
     Field(int width, int height, int bombs, bool debug = false);
 public:
     static Field create(Difficulty difficulty);
@@ -47,7 +47,7 @@ public:
 
 
 
-    void saveToFile();
+    void saveToFile(std::filesystem::path filePath);
 
     void clickOn(int x, int y);
     GameStatus gameStatus();

@@ -15,8 +15,8 @@ Field::Field(const std::vector<std::vector<Point> > &field) {
     m_width = field[0].size();
     m_height = field.size();
 
-    for (auto& row : field) {
-        for (auto& point : row) {
+    for (auto &row: field) {
+        for (auto &point: row) {
             if (point.value == -1) ++m_bombs;
             if (point.visible) ++m_numberOfVisible;
         }
@@ -128,12 +128,12 @@ Field::Field(const int width, const int height, const int bombs, const bool debu
 
 Field Field::readFromFile(std::filesystem::path filePath) {
     std::ifstream a(filePath, std::ios::in);
-    if (!a.is_open()) {return Field::create(Difficulty::EASY);}
+    if (!a.is_open()) { return Field::create(Difficulty::EASY); }
 
     std::string line;
     int height = 0;
     int width = 0;
-    std::vector<std::vector<Point>> points;
+    std::vector<std::vector<Point> > points;
     while (std::getline(a, line)) {
         if (line.empty()) break;
         ++height;
@@ -144,7 +144,7 @@ Field Field::readFromFile(std::filesystem::path filePath) {
             std::string value{};
             std::string visibility{};
             ss >> value >> visibility;
-            if (value.empty() || visibility.empty()) {break;}
+            if (value.empty() || visibility.empty()) { break; }
             Point point;
             point.value = std::stoi(value);
             point.visible = visibility == "t";
@@ -160,7 +160,17 @@ Field Field::readFromFile(std::filesystem::path filePath) {
     return field;
 }
 
-void Field::saveToFile() {
+void Field::saveToFile(std::filesystem::path filePath) {
+    std::ofstream a(filePath);
+    if (!a.is_open()) { return; }
+
+    for (auto &row: m_field) {
+        for (auto &point: row) {
+            const char visibility = point.visible ? 't' : 'f';
+            a << point.value << ' ' << visibility << ' ';
+        }
+        a << '\n';
+    }
 }
 
 int Field::getWidth() const {
