@@ -9,6 +9,14 @@
 #include <random>
 #include <set>
 
+Field Field::create(const Difficulty difficulty) {
+    switch (difficulty) {
+        case Difficulty::EASY: return Field(4, 5, 6);
+        case Difficulty::MEDIUM: return Field(6, 8, 16);
+        case Difficulty::HARD: return Field(9, 12, 36);
+    }
+}
+
 Field::Field(const int width, const int height, const int bombs, const bool debug) : m_debug(debug), m_bombs(bombs),
     m_width(width),
     m_height(height) {
@@ -107,6 +115,14 @@ void Field::readFromFile() {
 }
 
 void Field::saveToFile() {
+}
+
+int Field::getWidth() const {
+    return m_width;
+}
+
+int Field::getHeight() const {
+    return m_height;
 }
 
 void Field::clickOn(const int x, const int y) {

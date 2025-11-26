@@ -8,6 +8,8 @@
 
 #include <ostream>
 
+enum class Difficulty { EASY, MEDIUM, HARD };
+
 struct Point {
     int value{0}; // -1 is bomb
     bool visible{false};
@@ -33,8 +35,12 @@ class Field {
 
     void showPartOfField(int x, int y);
 
-public:
     Field(int width, int height, int bombs, bool debug = false);
+public:
+    static Field create(Difficulty difficulty);
+
+    int getWidth() const;
+    int getHeight() const;
 
     void readFromFile();
 

@@ -6,8 +6,8 @@
 
 #include <iostream>
 
-bool stringContainsOnlyDigits(const std::string& str) {
-    for (char c : str) {
+bool stringContainsOnlyDigits(const std::string &str) {
+    for (char c: str) {
         if (!std::isdigit(c)) {
             return false;
         }
@@ -57,24 +57,74 @@ std::tuple<int, int> askForCoordinates(const int height, const int width) {
         break;
     }
 
-    return std::tuple<int, int>{ x, y };
+    return std::tuple<int, int>{x, y};
+}
+
+enum class MenuOption { NEW_GAME, LOAD_GAME, EXIT };
+
+int askForIntChoice(const int min, const int max) {
+    std::cout << "Choice: ";
+    std::string input;
+    while (std::cin >> input) {
+        if (stringContainsOnlyDigits(input)) {
+            const int choice = std::stoi(input);
+            if (choice >= min && choice <= max) {
+                return choice;
+            }
+        }
+
+        std::cout << "Please enter a valid number (" << min << ", " << max << ")\n";
+        std::cin.clear();
+        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+    }
+
+    return askForIntChoice(min, max);
+}
+
+MenuOption menu() {
+    std::cout << "\n===== MINESWEEPER MENU =====\n";
+    std::cout << "1. New Game\n";
+    std::cout << "2. Load Game\n";
+    std::cout << "3. Exit\n";
+
+    switch (askForIntChoice(1, 3)) {
+        case 1: return MenuOption::NEW_GAME;
+        case 2: return MenuOption::LOAD_GAME;
+        case 3: return MenuOption::EXIT;
+        default: return MenuOption::NEW_GAME;
+    }
+}
+
+
+Difficulty askForDifficulty() {
+    std::cout << "\n===== DIFFICULTY MENU =====\n";
+    std::cout << "1. Easy\n";
+    std::cout << "2. Medium\n";
+    std::cout << "3. Hard\n";
+
+    switch (askForIntChoice(1, 3)) {
+        case 1: return Difficulty::EASY;
+        case 2: return Difficulty::MEDIUM;
+        case 3: return Difficulty::HARD;
+        default: return Difficulty::EASY;
+    }
 }
 
 void Game::run() {
-    const int height = 3;
-    const int width = 3;
-    const int bombs = 2;
-    Field field(width, height, bombs, false);
-    std::cout << field << '\n';
+    // Menu
+    MenuOption menuOption = menu();
 
+    const Difficulty difficulty = askForDifficulty();
+    Field field = Field::create(difficulty);
+
+    std::cout << field << std::endl;
     while (m_running) {
-        std::tuple<int, int> coordinates = askForCoordinates(height, width);
+        // Game logic
+        std::tuple<int, int> coordinates = askForCoordinates(field.getHeight(), field.getWidth());
         const int x = std::get<0>(coordinates);
         const int y = std::get<1>(coordinates);
 
         field.clickOn(x, y);
-
-        std::cout << field << '\n';
 
         switch (field.gameStatus()) {
             case GameStatus::GAME_WON: {
@@ -90,5 +140,7 @@ void Game::run() {
             case GameStatus::GAME_RUNNING: {
             }
         }
+        // Show field
+        std::cout << field << std::endl;
     }
 }
