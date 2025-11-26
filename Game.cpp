@@ -7,9 +7,9 @@
 #include <iostream>
 
 void Game::run() {
-    const int height = 8;
-    const int width = 8;
-    const int bombs = 8;
+    const int height = 3;
+    const int width = 3;
+    const int bombs = 2;
     Field field(width, height, bombs, false);
     std::cout << field << '\n';
 
@@ -34,13 +34,22 @@ void Game::run() {
         }
 
 
-        const bool bombTriggered = field.clickOn(x, y);
+        field.clickOn(x, y);
 
         std::cout << field << '\n';
 
-        if (bombTriggered) {
-            m_running = false;
-            std::cout << "Game Over!" << std::endl;
+        switch (field.gameStatus()) {
+            case GameStatus::GAME_WON: {
+                std::cout << "Game won!\n";
+                m_running = false;
+                break;
+            }
+            case GameStatus::GAME_OVER: {
+                std::cout << "Game over!\n";
+                m_running = false;
+                break;
+            }
+            case GameStatus::GAME_RUNNING: {}
         }
     }
 }

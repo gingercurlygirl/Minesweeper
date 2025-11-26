@@ -9,8 +9,9 @@
 #include <random>
 #include <set>
 
-Field::Field(const int width, const int height, const int bombs, const bool debug) : m_width(width), m_height(height),
-    m_debug(debug) {
+Field::Field(const int width, const int height, const int bombs, const bool debug) : m_debug(debug), m_bombs(bombs),
+    m_width(width),
+    m_height(height) {
     // Create field filled with zeros
     for (int i = 0; i < m_height; i++) {
         m_field.emplace_back(std::vector<Point>(m_width));
@@ -108,17 +109,16 @@ void Field::readFromFile() {
 void Field::saveToFile() {
 }
 
-bool Field::clickOn(const int x, const int y) {
+void Field::clickOn(const int x, const int y) {
     Point &p = m_field[y][x];
-    if (p.value == -1) {  // bomb!
-        p.visible = true;
+    if (p.visible) return;
+    if (p.value == -1) {
+        // bomb!
         m_gameOver = true;
-        return true;
+        return;
     }
 
     showPartOfField(x, y);
-
-    return false;
 }
 
 std::set<std::tuple<int, int> > getSurroundingPoints(const int x, const int y, const int width, const int height) {
@@ -154,6 +154,12 @@ std::set<std::tuple<int, int> > getSurroundingPoints(const int x, const int y, c
     return coordinates;
 }
 
+GameStatus Field::gameStatus() {
+    if (m_gameOver) { return GameStatus::GAME_OVER; }
+    if (m_numberOfVisible + m_bombs == m_width * m_height) { return GameStatus::GAME_WON; }
+    return GameStatus::GAME_RUNNING;
+}
+
 void Field::showPartOfField(const int x, const int y) {
     // must not be bomb!
 
@@ -174,10 +180,17 @@ void Field::showPartOfField(const int x, const int y) {
         const int point_x = std::get<0>(point);
         const int point_y = std::get<1>(point);
         if (m_field[point_y][point_x].value >= 1) {
-            m_field[point_y][point_x].visible = true;
+            if (!m_field[point_y][point_x].visible) {
+                m_field[point_y][point_x].visible = true;
+                ++m_numberOfVisible;
+            }
         } else if (m_field[point_y][point_x].value == 0) {
-            m_field[point_y][point_x].visible = true;
-            std::set<std::tuple<int, int> > point_surroundingPoints = getSurroundingPoints(point_x, point_y, m_width, m_height);
+            if (!m_field[point_y][point_x].visible) {
+                m_field[point_y][point_x].visible = true;
+                ++m_numberOfVisible;
+            }
+            std::set<std::tuple<int, int> > point_surroundingPoints = getSurroundingPoints(
+                point_x, point_y, m_width, m_height);
             for (auto &candidatePoint: point_surroundingPoints) {
                 if (visitedSurroundingPoints.contains(candidatePoint)) continue;
                 queue.emplace(candidatePoint);
@@ -189,7 +202,7 @@ void Field::showPartOfField(const int x, const int y) {
 std::string addInfo(std::string &letters, const std::vector<Point> &row, const bool gameOver) {
     for (int i = 0; i < row.size(); ++i) {
         const Point &p = row[i];
-        if (p.visible || (p.value == - 1 && gameOver)) {
+        if (p.visible || (p.value == -1 && gameOver)) {
             const char symbol = p.value == -1 ? '*' : '0' + p.value;
             letters[i * 4 + 4] = symbol;
         }

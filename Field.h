@@ -18,12 +18,16 @@ struct Point {
     }
 };
 
+enum class GameStatus {GAME_OVER, GAME_WON, GAME_RUNNING};
+
 class Field {
     bool m_debug = false;
     bool m_gameOver = false;
 
+    int m_bombs = 0;
     int m_width = 0;
     int m_height = 0;
+    int m_numberOfVisible = 0;
 
     std::vector<std::vector<Point> > m_field;
 
@@ -36,7 +40,8 @@ public:
 
     void saveToFile();
 
-    bool clickOn(int x, int y);
+    void clickOn(int x, int y);
+    GameStatus gameStatus();
 
     friend std::ostream &operator<<(std::ostream &os, const Field &field);
 };
