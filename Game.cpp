@@ -112,10 +112,12 @@ Difficulty askForDifficulty() {
 
 void Game::run() {
     // Menu
-    MenuOption menuOption = menu();
+    // MenuOption menuOption = menu();
 
-    const Difficulty difficulty = askForDifficulty();
-    Field field = Field::create(difficulty);
+    //const Difficulty difficulty = askForDifficulty();
+    //Field field = Field::create(difficulty);
+
+    Field field = Field::readFromFile("/tmp/level.txt");
 
     std::cout << field << std::endl;
     while (m_running) {

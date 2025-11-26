@@ -8,6 +8,21 @@
 #include <sstream>
 #include <random>
 #include <set>
+#include <fstream>
+
+Field::Field(const std::vector<std::vector<Point> > &field) {
+    m_field = field;
+    m_width = field[0].size();
+    m_height = field.size();
+
+    for (auto& row : field) {
+        for (auto& point : row) {
+            if (point.value == -1) ++m_bombs;
+            if (point.visible) ++m_numberOfVisible;
+        }
+    }
+}
+
 
 Field Field::create(const Difficulty difficulty) {
     switch (difficulty) {
@@ -111,7 +126,38 @@ Field::Field(const int width, const int height, const int bombs, const bool debu
 }
 
 
-void Field::readFromFile() {
+Field Field::readFromFile(std::filesystem::path filePath) {
+    std::ifstream a(filePath, std::ios::in);
+    if (!a.is_open()) {return Field::create(Difficulty::EASY);}
+
+    std::string line;
+    int height = 0;
+    int width = 0;
+    std::vector<std::vector<Point>> points;
+    while (std::getline(a, line)) {
+        if (line.empty()) break;
+        ++height;
+
+        std::stringstream ss(line);
+        std::vector<Point> rowPoints;
+        while (true) {
+            std::string value{};
+            std::string visibility{};
+            ss >> value >> visibility;
+            if (value.empty() || visibility.empty()) {break;}
+            Point point;
+            point.value = std::stoi(value);
+            point.visible = visibility == "t";
+            rowPoints.push_back(point);
+            ++width;
+        }
+
+        points.push_back(rowPoints);
+    }
+
+    Field field(points);
+
+    return field;
 }
 
 void Field::saveToFile() {

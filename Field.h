@@ -7,6 +7,7 @@
 
 
 #include <ostream>
+#include <filesystem>
 
 enum class Difficulty { EASY, MEDIUM, HARD };
 
@@ -35,14 +36,16 @@ class Field {
 
     void showPartOfField(int x, int y);
 
+    Field(const std::vector<std::vector<Point>>& field);
     Field(int width, int height, int bombs, bool debug = false);
 public:
     static Field create(Difficulty difficulty);
+    static Field readFromFile(std::filesystem::path filePath);
 
     int getWidth() const;
     int getHeight() const;
 
-    void readFromFile();
+
 
     void saveToFile();
 
